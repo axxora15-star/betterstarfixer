@@ -1,5 +1,5 @@
 const fs = require('fs');
-const file = process.argv[2] || require('path').join(__dirname, '..', 'www', 'index.html');
+const file = process.argv[2] || require('path').join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(file, 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 const els = {};

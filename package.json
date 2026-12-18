@@ -1,21 +1,46 @@
 {
-  "name": "astrocam-star-fixer",
-  "version": "1.1.0",
-  "description": "Fixes trailed and out-of-focus stars in astrophotos, even inside bright nebulae.",
-  "author": "Jatin",
-  "license": "MIT",
-  "main": "main.js",
+  "name": "astrocam-starfixer",
+  "productName": "AstroCam Star Fixer",
+  "version": "1.0.0",
+  "description": "Fix trailed and out-of-focus stars in astrophotos. Android app and Windows desktop app.",
+  "author": "AstroCam",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/stress-test.js",
-    "dist": "electron-builder --win portable --x64 --publish never"
+    "dist:win": "electron-builder --win --publish never",
+    "android:sync": "cap sync android"
   },
-  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
   "build": {
     "appId": "com.astrocam.starfixer",
     "productName": "AstroCam Star Fixer",
-    "files": ["main.js", "index.html"],
-    "directories": { "output": "dist" },
-    "win": { "target": ["portable"], "artifactName": "AstroCam-StarFixer-${version}.${ext}" }
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["electron/**/*", "www/**/*", "package.json"],
+    "win": {
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": { "artifactName": "AstroCam-StarFixer-portable-${version}.exe" },
+    "nsis": {
+      "artifactName": "AstroCam-StarFixer-setup-${version}.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

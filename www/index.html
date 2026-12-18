@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AstroCam Star Fixer</title>
 <style>
 :root{--bg:#0b0d12;--panel:#12151d;--line:#232837;--text:#e8eaf0;--mut:#8b94a8;--acc:#ffc23d;--blue:#4cc9ff}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:1fr 310px;grid-template-rows:minmax(54px,auto) 1fr 44px;grid-template-areas:"top top" "main side" "bot side"}
-header{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px 16px;padding-top:max(6px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}button,.btn,#info,h3,.lab{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;margin:0}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:1fr 310px;grid-template-rows:minmax(54px,auto) minmax(0,1fr) minmax(44px,auto);grid-template-areas:"top top" "main side" "bot side"}
+header{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
 header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}header h1 b{color:var(--acc)}
 .btn,button{padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:#1b2030;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 .btn:hover,button:hover{background:#252c42}.btn.pri{background:var(--acc);color:#14161c;border-color:var(--acc);font-weight:600}
@@ -13,16 +13,18 @@ button[aria-pressed=true]{background:var(--acc);color:#14161c;border-color:var(-
 .sp{flex:1}
 main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 12px 0;gap:10px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tools .grp{display:flex;gap:6px;padding-right:10px;margin-right:2px;border-right:1px solid var(--line)}.tools .grp:last-child{border:0}
-.scroll{flex:1;min-height:0;overflow:auto;background:#000;border:1px solid var(--line);border-radius:12px;position:relative}canvas{display:block;max-width:100%}
-#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);pointer-events:none}#empty b{display:block;font-size:18px;color:var(--text);margin-bottom:6px}
-footer{grid-area:bot;display:flex;align-items:center;gap:10px;padding:0 12px;min-width:0}#info{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.scroll{flex:1;min-height:0;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:12px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}#view{position:absolute;left:0;top:0;display:block;max-width:none;transform-origin:0 0;will-change:transform}#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.zc{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:3}.zc[hidden]{display:none}.zc button{width:40px;height:40px;min-height:0;padding:0;font-size:20px;line-height:1;background:rgba(18,21,29,.88)}#zl{position:absolute;left:8px;bottom:8px;z-index:3;padding:2px 8px;border-radius:6px;background:rgba(18,21,29,.8);color:var(--mut);font-size:12px;pointer-events:none}#zl[hidden]{display:none}
+#empty[hidden]{display:none}#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);pointer-events:none}#empty b{display:block;font-size:18px;color:var(--text);margin-bottom:6px}
+footer{grid-area:bot;display:flex;align-items:center;gap:10px;padding:4px 12px;min-width:0;padding-bottom:max(4px,env(safe-area-inset-bottom))}#info{color:var(--mut);font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;min-width:0}footer .chk{flex:none}footer select{flex:none}
 aside{grid-area:side;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:6px 16px 20px}
 section{padding:12px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}h3{margin:0 0 8px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);font-weight:600}
 .ctl{margin:8px 0}.lab{display:flex;justify-content:space-between;color:#cfd4e2;margin-bottom:3px}output{color:var(--acc);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--acc)}.chk{display:flex;gap:8px;align-items:center;margin:6px 0}.hint{color:var(--mut);margin:0 0 4px;font-size:13px}
 select{padding:8px;border-radius:8px;background:#1b2030;color:inherit;border:1px solid var(--line);font:inherit}
 button:disabled{opacity:.35;cursor:default}
-@media(max-width:860px){body{height:auto;min-height:100%;grid-template-columns:100%;grid-template-rows:auto auto 44px auto;grid-template-areas:"top" "main" "bot" "side"}header h1{font-size:15px}.scroll{height:58vh;flex:none}aside{border-left:0;border-top:1px solid var(--line);padding-bottom:max(20px,env(safe-area-inset-bottom))}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .grp{flex:none}main{padding:10px 10px 0}}
+@media(max-width:860px) and (orientation:portrait),(max-width:520px){body{height:auto;min-height:100%;grid-template-columns:100%;grid-template-rows:auto auto minmax(44px,auto) auto;grid-template-areas:"top" "main" "bot" "side"}header h1{font-size:15px}.scroll{height:62vh;height:62svh;min-height:300px;flex:none}aside{border-left:0;border-top:1px solid var(--line);padding-bottom:max(20px,env(safe-area-inset-bottom))}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .grp{flex:none}main{padding:10px 10px 0}header .sp{display:none}header .btn,header button{flex:1 1 auto;text-align:center}header h1{flex:1 1 auto}}
+@media(max-width:1000px) and (orientation:landscape) and (min-width:521px){body{grid-template-columns:minmax(0,1fr) 250px}aside{padding:4px 12px 16px;padding-right:max(12px,env(safe-area-inset-right))}}
+@media(max-height:560px) and (orientation:landscape) and (min-width:521px){header{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px;gap:4px 10px}header h1{font-size:14px}.btn,button,select{padding:5px 10px;min-height:34px!important}.tools{flex-wrap:nowrap;overflow-x:auto}.tools .grp{flex:none}main{padding:6px 8px 0;gap:6px}.zc button{width:36px;height:36px}}
 @media(pointer:coarse){.btn,button,select{min-height:42px}input[type=range]{height:30px}.ctl{margin:12px 0}}
 </style>
 <header><h1>AstroCam <b>Star Fixer</b></h1><label class="btn pri" for="file">Open image</label><input type="file" id="file" hidden accept="image/*,.tif,.tiff,.fit,.fits,.fts,.xisf,.dng"><span class="sp"></span>
@@ -31,9 +33,9 @@ button:disabled{opacity:.35;cursor:default}
 <div class="tools"><div class="grp"><button id="undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button><button id="redo" disabled title="Redo (Ctrl+Y)">↷ Redo</button></div><div class="grp"><button data-tool="move" aria-pressed="true" title="Pan and scroll">Move</button><button data-tool="add" aria-pressed="false" title="Tap a missed star">Add star</button><button data-tool="remove" aria-pressed="false" title="Tap a star to leave it alone">Ignore star</button><button data-tool="size" aria-pressed="false" title="Tap a star, then use the size slider">Resize star</button><button data-tool="area" aria-pressed="false" title="Drag from centre to edge">Select area</button></div>
 <div class="grp"><button id="noarea">Clear area</button><button id="again">Detect again</button></div>
 <div class="grp"><button id="cmp" title="Hold to see the untouched photo">Hold: original</button><button id="cln" title="Hold to see every star removed">Hold: stars removed</button></div></div>
-<div class="scroll"><canvas id="view" width="0" height="0"></canvas><div id="empty"><div><b>Open an image to begin</b>PNG, JPG, TIFF, DNG, FITS or XISF<br>To select an area, drag from its centre to its edge.</div></div></div>
+<div class="scroll" id="vp"><canvas id="view" width="0" height="0"></canvas><canvas id="ov"></canvas><div id="empty"><div><b>Open an image to begin</b>PNG, JPG, TIFF, DNG, FITS or XISF<br>Pinch to zoom, drag to move. To select an area, drag from its centre to its edge.</div></div><span id="zl" hidden></span><div class="zc" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit to screen" title="Fit">⤢</button></div></div>
 </main>
-<footer><span id="info">Ready.</span><label class="chk" style="margin:0"><input type="checkbox" id="rings" checked> Circles</label><select id="zoom" aria-label="Zoom"><option value="0">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></footer>
+<footer><span id="info">Ready.</span><label class="chk" style="margin:0"><input type="checkbox" id="rings" checked> Circles</label><select id="zoom" aria-label="Zoom"><option value="0">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="c" hidden>Custom</option></select></footer>
 <aside><section><h3>Detection</h3><div class="ctl" title="Lower finds fainter stars, higher is stricter"><div class="lab"><span>Star threshold</span><output id="sens_v"></output></div><input type="range" id="sens" min="3" max="20" step="0.5" value="4.5"></div><div class="ctl" title="Lower to pick small or crowded stars"><div class="lab"><span>Star pick area (max radius, px)</span><output id="reach_v"></output></div><input type="range" id="reach" min="3" max="60" step="1" value="30"></div></section><section><h3>What to fix</h3><div class="ctl" title="Stars more stretched than this are rebuilt round"><div class="lab"><span>Fix trails above elongation</span><output id="elong_v"></output></div><input type="range" id="elong" min="1" max="3" step="0.05" value="1.25"></div><label class="chk"><input type="checkbox" id="unf" checked> Fix out-of-focus stars</label><div class="ctl" title="Round blurry stars wider than this are refocused"><div class="lab"><span>…wider than (px)</span><output id="blurw_v"></output></div><input type="range" id="blurw" min="2" max="20" step="0.5" value="5"></div></section><section><h3>New stars</h3><div class="ctl" title="Overall size of the redrawn stars"><div class="lab"><span>Size</span><output id="size_v"></output></div><input type="range" id="size" min="0.6" max="2" step="0.05" value="1.1"></div><div class="ctl" title="Brightness of redrawn stars"><div class="lab"><span>Brightness</span><output id="boost_v"></output></div><input type="range" id="boost" min="0.5" max="2.5" step="0.05" value="1"></div><div class="ctl" title="Higher gives tight, crisp stars with less halo"><div class="lab"><span>Sharpness</span><output id="sharp_v"></output></div><input type="range" id="sharp" min="0" max="1" step="0.05" value="0.35"></div><div class="ctl" title="How much area around each old star is cleared"><div class="lab"><span>Area removed</span><output id="grow_v"></output></div><input type="range" id="grow" min="0.5" max="3" step="0.1" value="1"></div></section><section><h3>Nebula</h3><div class="ctl" title="Edge-preserving noise reduction; stars stay sharp"><div class="lab"><span>Smooth noise</span><output id="smooth_v"></output></div><input type="range" id="smooth" min="0" max="1" step="0.05" value="0"></div></section><section><h3>Selected star</h3><p class="hint">Use <b>Resize star</b>, then tap a star.</p><div class="ctl" title="Resize one star; its total light is kept"><div class="lab"><span>Size of this star</span><output id="onesz_v"></output></div><input type="range" id="onesz" min="0.3" max="3" step="0.05" value="1"></div></section></aside>
 <script>
 /* Live stacking: the phone only sends frames; detection, alignment and stacking all happen here on the PC. */
@@ -611,6 +613,7 @@ const Read = (() => {
 (() => {
   const el = (id) => document.getElementById(id), cv = el('view');
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() || window.matchMedia && matchMedia('(pointer:coarse)').matches) window.__maxDim = 2800;      // keep phones from running out of memory
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) el('file').removeAttribute('accept');      // Android's picker hides .fits/.xisf/.dng when given extension filters
   let img = null, stars = [], out = null, area = null, tool = 'move', drag = false, name = 'image', shown = {}, compare = false, clean = null, sel = null;
   const inside = (x, y) => !area || Math.hypot(x - area.x, y - area.y) <= area.r;
   const floor = () => (img.linear ? 0.03 : 1);
@@ -874,17 +877,60 @@ const Read = (() => {
   const picture = (data) => new ImageData(bytes(data), img.W, img.H);
   function render() {
     el('empty').hidden = true; shown = { before: picture(img.rgb), after: picture(out), clean: picture(clean) }; draw(); }
+  /* ---------- view: pinch-zoom, pan, screen-space overlay ---------- */
+  const vp = el('vp'), ov = el('ov'), view = { s: 1, x: 0, y: 0, fit: true };
+  const MAXZ = 16, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fitScale = () => (img ? Math.min(1, (vp.clientWidth || 1) / img.W, (vp.clientHeight || 1) / img.H) : 1);
+  function sizeOverlay() {
+    const d = Math.min(3, window.devicePixelRatio || 1), w = vp.clientWidth, h = vp.clientHeight;
+    if (ov.width !== Math.round(w * d) || ov.height !== Math.round(h * d)) { ov.width = Math.round(w * d); ov.height = Math.round(h * d); }
+    return d;
+  }
+  function overlay() {
+    const g = ov.getContext('2d'), d = sizeOverlay();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ov.width, ov.height);
+    if (!img || compare || !el('rings').checked) return;
+    g.setTransform(d, 0, 0, d, 0, 0); g.lineWidth = 1.5;
+    const { s: k, x: ox, y: oy } = view, vw = vp.clientWidth, vh = vp.clientHeight;
+    const ring = (p, r, colour) => {
+      const cx = p.x * k + ox, cy = p.y * k + oy;
+      if (cx < -r || cy < -r || cx > vw + r || cy > vh + r) return;
+      g.strokeStyle = colour; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+    };
+    for (const s of stars) ring(s, Math.max((s.rad + 3) * k, 7), long(s) ? (s.manual ? '#4cc9ff' : '#ffc23d') : '#8a91a0');
+    if (area) ring(area, area.r * k, '#fff');
+    if (sel && stars.includes(sel)) ring(sel, Math.max((sel.rad + 7) * k, 11), '#fff');
+  }
+  function syncZoom() {
+    const z = el('zoom'), pct = Math.round(view.s * 100), preset = [1, 2, 4].find((v) => Math.abs(view.s - v) < 0.005);
+    if (view.fit) z.value = '0';
+    else if (preset) z.value = String(preset);
+    else { const o = z.querySelector('option[value=c]'); o.textContent = pct + '%'; o.hidden = false; z.value = 'c'; }
+    const l = el('zl'); l.textContent = pct + '%'; l.hidden = !img;
+  }
+  function applyView() {
+    if (!img) return;
+    const W = img.W * view.s, H = img.H * view.s, vw = vp.clientWidth, vh = vp.clientHeight;
+    view.x = W <= vw ? (vw - W) / 2 : clamp(view.x, vw - W, 0);
+    view.y = H <= vh ? (vh - H) / 2 : clamp(view.y, vh - H, 0);
+    view.fit = Math.abs(view.s - fitScale()) < 1e-3;
+    cv.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.s + ')';
+    cv.style.imageRendering = view.s >= 2.5 ? 'pixelated' : 'auto';
+    syncZoom(); overlay();
+  }
+  function fitView() { if (!img) return; view.s = fitScale(); view.x = view.y = 0; applyView(); }
+  /** Zoom to scale s keeping the image point under local (px,py) fixed. */
+  function zoomAt(px, py, s) {
+    s = clamp(s, Math.min(fitScale(), 1), Math.max(MAXZ, fitScale()));
+    const k = s / view.s; view.x = px - (px - view.x) * k; view.y = py - (py - view.y) * k; view.s = s; applyView();
+  }
+  const centre = () => [vp.clientWidth / 2, vp.clientHeight / 2];
+  new ResizeObserver(() => { if (!img) { overlay(); return; } if (view.fit) fitView(); else applyView(); }).observe(vp);
+
   function draw() {
     if (!shown.after) return;
-    const g = cv.getContext('2d');
-    g.putImageData(compare === 'clean' ? shown.clean : compare ? shown.before : shown.after, 0, 0);
-    if (compare || !el('rings').checked) return;
-    const u = cv.width / (cv.clientWidth || cv.width);
-    g.lineWidth = 1.5 * u;
-    const ring = (s, r, colour) => { g.strokeStyle = colour; g.beginPath(); g.arc(s.x, s.y, r, 0, 7); g.stroke(); };
-    for (const s of stars) ring(s, Math.max(s.rad + 3, 7 * u), long(s) ? (s.manual ? '#4cc9ff' : '#ffc23d') : '#8a91a0');
-    if (area) ring(area, area.r, '#fff');
-    if (sel && stars.includes(sel)) ring(sel, Math.max(sel.rad + 7, 11 * u), '#fff');
+    cv.getContext('2d').putImageData(compare === 'clean' ? shown.clean : compare ? shown.before : shown.after, 0, 0);
+    overlay();
   }
 
   el('file').onchange = async (e) => {
@@ -892,36 +938,104 @@ const Read = (() => {
     say('Opening ' + file.name + '…');
     try {
       img = await Read.frame(file); name = file.name.replace(/\.[^.]+$/, '');
-      cv.width = img.W; cv.height = img.H; stars = []; area = null; shown = {}; undo = []; redo = []; cur = null; buttons(); detect();
+      cv.width = img.W; cv.height = img.H; stars = []; area = null; sel = null; shown = {}; undo = []; redo = []; cur = null; buttons(); view.fit = true; el('empty').hidden = true; document.querySelector('.zc').hidden = false; fitView(); detect();
     } catch (err) { say('Could not open ' + file.name + ': ' + err.message); }
     e.target.value = '';
   };
   function point(e) {
-    const b = cv.getBoundingClientRect(), k = cv.width / b.width;
-    return { x: (e.clientX - b.left) * k, y: (e.clientY - b.top) * k, reach: 14 * k };
+    const b = vp.getBoundingClientRect();
+    return { x: (e.clientX - b.left - vp.clientLeft - view.x) / view.s, y: (e.clientY - b.top - vp.clientTop - view.y) / view.s, reach: 16 / view.s };
   }
   function edit(p, start) {
-    if (tool === 'area') { if (start) area = { x: p.x, y: p.y, r: 0 }; else area.r = Math.hypot(p.x - area.x, p.y - area.y); return draw(); }
-    const hit = stars.findIndex((s) => Math.hypot(s.x - p.x, s.y - p.y) < Math.max(s.rad + 3, p.reach));
-    if (tool === 'size') { if (start) { if (hit >= 0) { sel = stars[hit]; el('onesz').value = sel.k || 1; showVals(); say('Star selected (white ring). Move “Selected star size” to resize it.'); } else say('Tap a star first.'); draw(); } return; }
+    if (tool === 'area') { if (start) area = { x: p.x, y: p.y, r: 0 }; else if (area) area.r = Math.hypot(p.x - area.x, p.y - area.y); return overlay(); }
+    let hit = -1, best = 1e9;                                   // nearest star wins, not the first in the list
+    stars.forEach((s, i) => { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < Math.max(s.rad + 3, p.reach) && d < best) { best = d; hit = i; } });
+    if (tool === 'size') { if (start) { if (hit >= 0) { sel = stars[hit]; el('onesz').value = sel.k || 1; showVals(); say('Star selected (white ring). Move “Size of this star” to resize it.'); } else say('Tap a star first.'); overlay(); } return; }
     if (tool === 'remove') { if (hit >= 0) { stars.splice(hit, 1); fix(); } return; }
     if (hit >= 0) { stars[hit].manual = true; return fix(); }
     let m = measure(p.x, p.y, true);
     if (!m) return say('Nothing brighter than the sky there. Zoom in and tap on the trail itself.');
     m.manual = true; stars.push(m); fix();
   }
-  cv.onpointerdown = (e) => { if (!img || tool === 'move') return; drag = true; cv.setPointerCapture(e.pointerId); edit(point(e), true); };
-  cv.onpointermove = (e) => { if (drag && tool !== 'add') edit(point(e), false); };
-  cv.onpointerup = cv.onpointercancel = () => { if (drag && tool === 'area') { if (area.r < 20) area = null; detect(); } drag = false; };
+
+  /* Gestures: 1 finger pans (or draws the area), 2 fingers pinch-zoom + pan, a short tap uses the current tool. Mouse wheel zooms. */
+  const ptrs = new Map();
+  let gest = null, prevArea = null;
+  const local = (e) => { const b = vp.getBoundingClientRect(); return [e.clientX - b.left - vp.clientLeft, e.clientY - b.top - vp.clientTop]; };
+  function pinchBase() {
+    const [a, b] = [...ptrs.values()];
+    gest = { mode: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: view.s, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, ix: ((a[0] + b[0]) / 2 - view.x) / view.s, iy: ((a[1] + b[1]) / 2 - view.y) / view.s, moved: true };
+  }
+  vp.addEventListener('pointerdown', (e) => {
+    if (!img || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.zc')) return;
+    vp.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, local(e));
+    if (ptrs.size === 1) {
+      gest = { mode: 'one', id: e.pointerId, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false, t: Date.now() };
+      if (tool === 'area') { prevArea = area && { ...area }; gest.mode = 'area'; edit(point(e), true); }
+    } else if (ptrs.size === 2) {
+      if (gest && gest.mode === 'area') { area = prevArea; overlay(); }       // second finger: it was a pinch, not an area
+      pinchBase();
+    }
+  });
+  vp.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId) || !gest) return;
+    ptrs.set(e.pointerId, local(e));
+    if (gest.mode === 'pinch' && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      view.s = clamp(gest.s0 * d / gest.d0, Math.min(fitScale(), 1), Math.max(MAXZ, fitScale()));
+      view.x = mx - gest.ix * view.s; view.y = my - gest.iy * view.s; applyView();
+    } else if (gest.mode === 'area') { edit(point(e), false); }
+    else if (gest.mode === 'one' || gest.mode === 'pan') {
+      const dx = e.clientX - gest.sx, dy = e.clientY - gest.sy;
+      if (!gest.moved && Math.hypot(dx, dy) > (e.pointerType === 'mouse' ? 4 : 9)) gest.moved = true;
+      if (gest.moved) { view.x = gest.vx + dx; view.y = gest.vy + dy; applyView(); }
+    }
+  });
+  function lift(e, cancelled) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    const g = gest;
+    if (ptrs.size === 1 && g && g.mode === 'pinch') {              // one finger left: carry on panning from where it is
+      const [id, p] = [...ptrs.entries()][0]; gest = { mode: 'pan', id, sx: p[0] + vp.getBoundingClientRect().left + vp.clientLeft, sy: p[1] + vp.getBoundingClientRect().top + vp.clientTop, vx: view.x, vy: view.y, moved: true };
+      return;
+    }
+    if (ptrs.size) return;
+    gest = null;
+    if (!g) return;
+    if (g.mode === 'area') {
+      if (cancelled) { area = prevArea; overlay(); return; }
+      if (!area || area.r * view.s < 24) area = null;
+      detect();
+    } else if (g.mode === 'one' && !g.moved && !cancelled && tool !== 'move' && Date.now() - g.t < 800) edit(point(e), true);
+  }
+  vp.addEventListener('pointerup', (e) => lift(e, false));
+  vp.addEventListener('pointercancel', (e) => lift(e, true));
+  vp.addEventListener('lostpointercapture', (e) => { if (ptrs.has(e.pointerId)) lift(e, true); });
+  vp.addEventListener('wheel', (e) => {
+    if (!img) return; e.preventDefault();
+    const [x, y] = local(e), f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : e.ctrlKey ? 0.01 : 0.0015));
+    zoomAt(x, y, view.s * f);
+  }, { passive: false });
+  vp.addEventListener('contextmenu', (e) => e.preventDefault());
+  el('zin').onclick = () => zoomAt(...centre(), view.s * 1.6);
+  el('zout').onclick = () => zoomAt(...centre(), view.s / 1.6);
+  el('zfit').onclick = fitView;
+  document.addEventListener('keydown', (e) => {
+    if (!img || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === '+' || e.key === '=') zoomAt(...centre(), view.s * 1.4);
+    else if (e.key === '-') zoomAt(...centre(), view.s / 1.4);
+    else if (e.key === '0') fitView();
+  });
+  const hints = { move: 'Pinch to zoom, drag to move.', add: 'Zoom in, then tap a missed star or trail.', remove: 'Tap a star to leave it alone.', size: 'Tap a star, then use “Size of this star”.', area: 'Drag from the centre to the edge of the area. Use two fingers to zoom.' };
   document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = () => {
-    tool = b.dataset.tool; cv.style.touchAction = tool === 'move' ? 'auto' : 'none';
+    tool = b.dataset.tool; say(hints[tool] || '');
     document.querySelectorAll('[data-tool]').forEach((o) => o.setAttribute('aria-pressed', o === b));
   }; });
   el('noarea').onclick = () => { area = null; detect(); };
   el('again').onclick = () => { stars = []; detect(); };
   el('sens').onchange = el('reach').onchange = detect;
   ['elong', 'size', 'boost', 'grow', 'sharp', 'smooth', 'unf', 'blurw'].forEach((i) => { el(i).onchange = fix; });
-  el('rings').onchange = draw;
+  el('rings').onchange = overlay;
   el('undo').onclick = () => step(undo, redo);
   el('redo').onclick = () => step(redo, undo);
   document.addEventListener('keydown', (e) => {
@@ -936,10 +1050,11 @@ const Read = (() => {
     sel.k = +el('onesz').value; sel.manual = true;
     if (!busy) { busy = true; requestAnimationFrame(() => { busy = false; fix(); }); }
   };
-  el('zoom').onchange = () => { const z = +el('zoom').value; cv.style.width = z ? img.W * z + 'px' : '100%'; cv.style.maxWidth = z ? 'none' : '100%'; draw(); };
+  el('zoom').onchange = () => { if (!img) return; const z = el('zoom').value; if (z === 'c') return; if (z === '0') fitView(); else zoomAt(...centre(), +z); };
   [['cmp', true], ['cln', 'clean']].forEach(([id, mode]) => {
     el(id).onpointerdown = () => { compare = mode; draw(); };
     el(id).onpointerup = el(id).onpointerleave = el(id).onpointercancel = () => { compare = false; draw(); };
+    el(id).oncontextmenu = (e) => e.preventDefault();
   });
   const download = async (blob, ext) => {
     const fname = name + '_fixed.' + ext, cap = window.Capacitor;

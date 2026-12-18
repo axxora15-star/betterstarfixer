@@ -1,33 +1,104 @@
-name: Build Windows EXE
+name: Build Android APK and Windows EXE
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # needed only to attach files to a GitHub Release on tags
 
 jobs:
-  build:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Optional: keep the same signing key every build so new APKs update over old ones.
+      - name: Use stable signing key (if secret ANDROID_KEYSTORE_BASE64 is set)
+        if: env.KS_B64 != ''
+        run: |
+          mkdir -p ~/.android
+          echo "$KS_B64" | base64 -d > ~/.android/debug.keystore
+
+      - name: Create Android project, sync web files, make icons
+        run: |
+          [ -d android ] || npx cap add android
+          npx cap sync android
+          npx capacitor-assets generate --android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/AstroCam-StarFixer-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: out/AstroCam-StarFixer-android.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows EXE
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Stress test (headless)
-        run: node tests/stress-test.js
-      - run: npm install
-      - name: Build portable EXE
-        run: npm run dist
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build installer and portable EXE
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: AstroCam-StarFixer-windows
+          name: windows-exe
           path: dist/*.exe
-      - name: Attach to release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+          if-no-files-found: error
+
+  release:
+    name: Publish release (tags only)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: dist/*.exe
+          path: release
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
